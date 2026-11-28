@@ -1,0 +1,17 @@
+id = "agent-tab-title"
+name = "Agent Tab Title"
+version = "0.1.0"
+min_herdr_version = "0.8.0"
+description = "Name tabs after the agent conversation. Keeps watching because OpenCode publishes its title after the turn has already gone idle."
+platforms = ["linux", "macos"]
+
+[[startup]]
+command = ["python3", "sync.py"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["python3", "sync.py", "--once"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["python3", "sync.py", "--once"]
