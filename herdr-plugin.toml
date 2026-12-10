@@ -1,8 +1,8 @@
 id = "agent-tab-title"
 name = "Agent Tab Title"
-version = "0.1.0"
+version = "0.2.0"
 min_herdr_version = "0.8.0"
-description = "Name tabs after the agent conversation. Keeps watching because OpenCode publishes its title after the turn has already gone idle."
+description = "Name tabs after the agent conversation, with agent marks and Cozy-style state labels. Keeps watching because OpenCode publishes its title after the turn has already gone idle."
 platforms = ["linux", "macos"]
 
 [[startup]]

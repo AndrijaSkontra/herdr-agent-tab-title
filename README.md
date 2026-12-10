@@ -2,11 +2,21 @@
 
 A [Herdr](https://herdr.dev) plugin that names each tab after the conversation the agent in it is working on.
 
-Cursor, OpenCode, Claude Code, Codex, and any other agent Herdr recognizes publish that topic as the pane's terminal title. Herdr keeps the title on the pane and leaves the tab label alone. This plugin copies it onto the tab.
+Cursor, OpenCode, Claude Code, Codex, Antigravity, and any other agent Herdr recognizes publish that topic as the pane's terminal title. Herdr keeps the title on the pane and leaves the tab label alone. This plugin copies it onto the tab.
 
 OpenCode is the awkward case. It writes `OC | <topic>` only after the turn is already idle, and Herdr has no plugin hook for terminal-title changes, so a status hook never sees the real name. This plugin keeps a short poll, then strips the `OC |` prefix.
 
 Until a conversation title exists, the tab shows the agent name (`OpenCode`, `Cursor`, …). A tab you rename yourself is left alone.
+
+Selected agents get a leading emoji mark (tab labels are plain text, so true brand icons are not possible):
+
+| Agent | Mark |
+| --- | --- |
+| GitHub Copilot / ChatGPT (`copilot`) | ⚪ white |
+| Cursor (`cursor`) | ⚫ gray |
+| Antigravity (`agy`) | 🔵 blue |
+
+The same watcher also reports Cozy-style sidebar state labels (`WORKING`, `IDLE`, `NEEDS YOU`, `DONE`) via `herdr pane report-metadata`. That does not change tab names.
 
 ## Requirements
 
@@ -33,6 +43,7 @@ The watcher starts the next time Herdr starts. It also renames on `pane.agent_de
 
 - The tab follows the focused agent pane in that tab, preferring a real conversation title over the bare agent name.
 - OpenCode's `OC |` prefix is removed, so a mathematics chat titled that way shows the topic itself.
+- Known agent marks are prefixed; other agents stay unmarked.
 - Rename a tab with Herdr's rename binding and the plugin stops touching it. Rename it back to the label the plugin last wrote to hand it back.
 - One watcher runs per machine. A second start exits while the first still holds the lock.
 
