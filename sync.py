@@ -13,6 +13,8 @@ sidebar without changing tab naming.
 import fcntl
 import json
 import os
+import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -68,6 +70,51 @@ STATE_LABELS = (
     "blocked=NEEDS YOU",
     "done=DONE",
 )
+
+AGY_DB_PATHS = (
+    os.path.expanduser("~/.gemini/antigravity-cli/conversation_summaries.db"),
+    os.path.expanduser("~/.gemini/antigravity/conversation_summaries.db"),
+)
+SHELL_TITLE_RE = re.compile(r"^[^@\s]+@[^:\s]+:.*$")
+
+
+def agy_conversation_title(conversation_id):
+    if not conversation_id:
+        return ""
+    for db_path in AGY_DB_PATHS:
+        if not os.path.exists(db_path):
+            continue
+        conn = None
+        try:
+            conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=0.5)
+            row = conn.execute(
+                "SELECT title FROM conversation_summaries WHERE conversation_id = ? LIMIT 1",
+                (conversation_id,),
+            ).fetchone()
+            if row and row[0]:
+                title = row[0].strip()
+                if title and title.lower() not in GENERIC:
+                    return title
+        except sqlite3.Error:
+            continue
+        finally:
+            if conn is not None:
+                conn.close()
+    return ""
+
+
+def pane_title(pane):
+    agent = pane.get("agent")
+    raw = pane.get("terminal_title_stripped")
+    if agent == "agy":
+        session = pane.get("agent_session") or {}
+        if session.get("kind") == "id":
+            db_title = agy_conversation_title(session.get("value"))
+            if db_title:
+                return db_title
+        if SHELL_TITLE_RE.match((raw or "").strip()):
+            raw = ""
+    return conversation_title(agent, raw)
 
 
 def conversation_title(agent, raw):
@@ -173,7 +220,7 @@ def choose_pane(panes):
         return None
 
     def titled(pane):
-        title = conversation_title(pane.get("agent"), pane.get("terminal_title_stripped"))
+        title = pane_title(pane)
         friendly = FRIENDLY.get(pane.get("agent"), pane.get("agent"))
         return title and title != friendly
 
@@ -203,9 +250,7 @@ def sync_once():
             pane = choose_pane(panes)
             if pane is None:
                 continue
-            title = conversation_title(
-                pane.get("agent"), pane.get("terminal_title_stripped")
-            )
+            title = pane_title(pane)
             desired = with_mark(pane.get("agent"), title)
             rename_tab(tab_id, labels[tab_id], desired)
 

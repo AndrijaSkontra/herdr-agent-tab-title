@@ -2,9 +2,11 @@
 
 A [Herdr](https://herdr.dev) plugin that names each tab after the conversation the agent in it is working on.
 
-Cursor, OpenCode, Claude Code, Codex, Antigravity, and any other agent Herdr recognizes publish that topic as the pane's terminal title. Herdr keeps the title on the pane and leaves the tab label alone. This plugin copies it onto the tab.
+Cursor, OpenCode, Claude Code, Codex, and most other agents Herdr recognizes publish that topic as the pane's terminal title. Herdr keeps the title on the pane and leaves the tab label alone. This plugin copies it onto the tab.
 
-OpenCode is the awkward case. It writes `OC | <topic>` only after the turn is already idle, and Herdr has no plugin hook for terminal-title changes, so a status hook never sees the real name. This plugin keeps a short poll, then strips the `OC |` prefix.
+OpenCode is an awkward case: it writes `OC | <topic>` only after the turn is already idle, and Herdr has no plugin hook for terminal-title changes, so a status hook never sees the real name. This plugin keeps a short poll, then strips the `OC |` prefix.
+
+Antigravity CLI (`agy`) does not publish its conversation topic in the terminal title, so the plugin looks up the session ID from Herdr's snapshot in `~/.gemini/antigravity-cli/conversation_summaries.db` (falling back to `Antigravity` until a title is generated).
 
 Until a conversation title exists, the tab shows the agent name (`OpenCode`, `Cursor`, …). A tab you rename yourself is left alone.
 
